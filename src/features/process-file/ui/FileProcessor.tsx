@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import {
   ArrowDownToLine,
   FileArchive,
@@ -28,6 +28,7 @@ export function FileProcessor() {
   const [name, setName] = useState('resultado');
   const [extension, setExtension] = useState('.png');
   const [state, setState] = useState<SubmissionState>(initialState);
+  const [dragging, setDragging] = useState(false);
   const operation = operations.find((item) => item.id === operationId) ?? operations[0];
   const FileIcon = operation.accept.includes('zip')
     ? FileArchive
@@ -35,6 +36,25 @@ export function FileProcessor() {
       ? FileText
       : FileImage;
   const busy = state.status === 'loading';
+
+  useEffect(() => {
+    if (state.status !== 'error' && state.status !== 'success') return;
+    const timeout = window.setTimeout(() => setState(initialState), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [state]);
+
+  function acceptFile(nextFile: File | undefined): void {
+    if (!nextFile) return;
+    setFile(nextFile);
+    setState(initialState);
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>): void {
+    event.preventDefault();
+    setDragging(false);
+    if (busy) return;
+    acceptFile(event.dataTransfer.files[0]);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -101,7 +121,19 @@ export function FileProcessor() {
       </select>
       <p className="field-hint">{operation.description}</p>
 
-      <label className="drop-zone" htmlFor="file-upload">
+      <label
+        className={`drop-zone${dragging ? ' is-dragging' : ''}`}
+        htmlFor="file-upload"
+        onDragEnter={(event) => {
+          event.preventDefault();
+          if (!busy) setDragging(true);
+        }}
+        onDragOver={(event) => event.preventDefault()}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={handleDrop}
+      >
         <span className="upload-icon">
           <Upload size={22} aria-hidden="true" />
         </span>
@@ -120,8 +152,7 @@ export function FileProcessor() {
           accept={operation.accept}
           disabled={busy}
           onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null);
-            setState(initialState);
+            acceptFile(event.target.files?.[0]);
           }}
         />
       </label>
@@ -158,15 +189,10 @@ export function FileProcessor() {
         )}
       </div>
 
-      {state.status === 'error' && (
-        <p className="feedback error" role="alert">
-          {state.message}
-        </p>
-      )}
-      {state.status === 'success' && (
-        <p className="feedback success" role="status">
-          Descarga iniciada: {state.filename}
-        </p>
+      {(state.status === 'error' || state.status === 'success') && (
+        <div className={`toast ${state.status}`} role={state.status === 'error' ? 'alert' : 'status'}>
+          {state.status === 'error' ? state.message : `Descarga iniciada: ${state.filename}`}
+        </div>
       )}
 
       <button className="submit-button" type="submit" disabled={busy}>
