@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_BASE_HREF: ${VITE_BASE_HREF:-/}
+    image: manejador-archivos-front:local
+    ports:
+      - '8080:80'
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:8000}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/health']
+      interval: 30s
+      timeout: 3s
+      retries: 3

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Validate commit message
+        if: github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'Merge ')
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: node scripts/check-commit-message.mjs "$COMMIT_MESSAGE"
+      - name: Validate pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-commit-message.mjs "$PR_TITLE"
+      - name: Validate pull request commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "$BASE_REF"
+          while IFS= read -r message; do
+            node scripts/check-commit-message.mjs "$message"
+          done < <(git log --no-merges --format=%s "origin/$BASE_REF..HEAD")
+      - name: Verify application
+        run: npm run verify
+      - name: Build container
+        run: docker build --tag manejador-archivos-front:ci .
+      - name: Check container health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --rm --name manejador-archivos-front-ci -p 8080:80 manejador-archivos-front:ci
+          trap 'docker stop manejador-archivos-front-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo 'Container health endpoint did not return HTTP 200.'
+          exit 1

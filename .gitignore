@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+.coverage/
+.husky/_
 .env
 .env.*
 !.env.example

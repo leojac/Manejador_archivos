@@ -190,7 +190,10 @@ export function FileProcessor() {
       </div>
 
       {(state.status === 'error' || state.status === 'success') && (
-        <div className={`toast ${state.status}`} role={state.status === 'error' ? 'alert' : 'status'}>
+        <div
+          className={`toast ${state.status}`}
+          role={state.status === 'error' ? 'alert' : 'status'}
+        >
           {state.status === 'error' ? state.message : `Descarga iniciada: ${state.filename}`}
         </div>
       )}

@@ -21,6 +21,7 @@ function storedTheme(): ThemeMode {
 
 export function HomePage() {
   const [theme, setTheme] = useState<ThemeMode>(storedTheme);
+  const baseHref = import.meta.env.BASE_URL;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -38,11 +39,7 @@ export function HomePage() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <a
-          className="brand"
-          href={import.meta.env.BASE_URL}
-          aria-label="Manejador de archivos, inicio"
-        >
+        <a className="brand" href={baseHref} aria-label="Manejador de archivos, inicio">
           <span className="brand-mark">
             <FileArchive size={19} aria-hidden="true" />
           </span>

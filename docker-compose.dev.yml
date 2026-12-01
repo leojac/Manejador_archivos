@@ -1,0 +1,15 @@
+services:
+  frontend:
+    image: node:22.23.5-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - '5173:5173'
+    volumes:
+      - .:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+
+volumes:
+  frontend_node_modules:
