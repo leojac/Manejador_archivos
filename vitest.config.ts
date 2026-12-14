@@ -20,7 +20,7 @@ export default defineConfig({
       reporter: ['text', 'html', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.{ts,tsx}', 'src/**/index.ts', 'src/**/*.d.ts', 'src/main.tsx'],
-      thresholds: { statements: 25, branches: 20, functions: 20, lines: 25 },
+      thresholds: { statements: 80, branches: 70, functions: 80, lines: 80 },
     },
   },
 });

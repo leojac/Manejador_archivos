@@ -1,0 +1,249 @@
+/*
+ * Select y MultiSelect. Usa los tokens del tema; el segundo valor es el respaldo si no existen.
+ * Tokens: --color-texto, --color-texto-secundario, --color-superficie, --color-campo,
+ * --color-borde, --color-borde-campo, --color-accion, --color-accion-suave, --color-foco,
+ * --color-sobre-accion, --radio-control y --sombra.
+ */
+.select {
+  position: relative;
+  min-width: 0;
+}
+
+/* Etiqueta flotante sobre el borde, como «Sucursal» en los filtros. */
+.select-label {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  padding: 0 4px;
+  overflow: hidden;
+  color: var(--color-texto-secundario, var(--color-texto-suave, #5b6470));
+  background: var(--color-campo, var(--color-superficie, #fff));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.select-trigger {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+
+  /* El icono queda separado del borde derecho al menos 16 px, como el texto del izquierdo. */
+  padding: 10px 16px 10px 14px;
+  border: 1px solid var(--color-borde-campo, var(--color-borde, #dfe2e6));
+  border-radius: var(--radio-control, 8px);
+  background: var(--color-campo, var(--color-superficie, #fff));
+  color: var(--color-texto, #1a1d21);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-trigger:focus-visible {
+  outline: 2px solid var(--color-foco, #2563c9);
+  outline-offset: 2px;
+}
+
+.select-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.select-trigger[aria-expanded='true'] {
+  border-color: var(--color-accion, #2563c9);
+}
+
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-value.is-placeholder {
+  color: var(--color-texto-secundario, var(--color-texto-suave, #5b6470));
+}
+
+.select-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-texto-secundario, var(--color-texto-suave, #5b6470));
+  transition: transform 150ms ease-out;
+}
+
+.select-trigger[aria-expanded='true'] .select-chevron {
+  transform: rotate(180deg);
+}
+
+.select-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  min-width: 200px;
+  overflow: hidden;
+  border: 1px solid var(--color-borde, #dfe2e6);
+  border-radius: var(--radio-control, 8px);
+  background: var(--color-superficie, #fff);
+  box-shadow: var(--sombra, 0 8px 24px rgb(0 0 0 / 12%));
+}
+
+.select-search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-borde, #dfe2e6);
+  color: var(--color-texto-secundario, var(--color-texto-suave, #5b6470));
+}
+
+.select-search svg {
+  flex: none;
+}
+
+.select-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto, #1a1d21);
+  font: inherit;
+  font-size: 14px;
+}
+
+.select-search input:focus {
+  outline: none;
+}
+
+.select-search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--color-foco, #2563c9);
+}
+
+/* El botón nativo de borrar de Chromium no sigue el tema; Escape y borrar texto bastan. */
+.select-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* Alrededor de seis opciones visibles; el resto con scroll. */
+.select-list {
+  max-height: 264px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.select-list:focus-visible {
+  outline: 2px solid var(--color-foco, #2563c9);
+  outline-offset: -2px;
+}
+
+.select-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: var(--color-texto, #1a1d21);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.select-option[aria-selected='true'] {
+  font-weight: 600;
+}
+
+.select-option.is-active {
+  background: var(--color-accion-suave, var(--color-acento-suave, rgb(37 99 201 / 10%)));
+}
+
+.select-option > svg {
+  flex: none;
+  color: var(--color-accion, #2563c9);
+}
+
+/* MultiSelect: casilla a la izquierda; el estado lo da la casilla, no la negrita. */
+.select-option-check {
+  justify-content: flex-start;
+}
+
+.select-option-check[aria-selected='true'] {
+  font-weight: 400;
+}
+
+.select-option-check[data-select-all] {
+  font-weight: 600;
+}
+
+.select-check {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-texto-secundario, var(--color-texto-suave, #5b6470));
+  border-radius: 4px;
+  color: var(--color-sobre-accion, #fff);
+  background: var(--color-superficie, #fff);
+}
+
+.select-check[data-state='all'],
+.select-check[data-state='some'] {
+  border-color: var(--color-accion, #2563c9);
+  background: var(--color-accion, #2563c9);
+}
+
+.select-empty {
+  padding: 14px 16px;
+  color: var(--color-texto-secundario, var(--color-texto-suave, #5b6470));
+  font-size: 14px;
+}
+
+/* Panel alineado al borde derecho, para controles al final de una barra. */
+.select-end .select-panel {
+  left: auto;
+}
+
+/*
+ * Versión Astro: pinta todos los iconos y el estado decide cuál se ve; el atributo hidden tiene
+ * que ganarle al display de las filas.
+ */
+.select-option[hidden],
+.select-empty[hidden] {
+  display: none;
+}
+
+.select-icon-check,
+.select-icon-minus {
+  display: inline-flex;
+}
+
+.select-option > .select-icon-check {
+  flex: none;
+  color: var(--color-accion, #2563c9);
+}
+
+.select-option:not([aria-selected='true']) > .select-icon-check,
+.select-check[data-state='none'] > span,
+.select-check[data-state='all'] > .select-icon-minus,
+.select-check[data-state='some'] > .select-icon-check {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-chevron {
+    transition: none;
+  }
+}

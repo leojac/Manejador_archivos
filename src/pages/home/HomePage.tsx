@@ -1,40 +1,16 @@
-import { useEffect, useState } from 'react';
 import { FileArchive, Monitor, Moon, Sun } from 'lucide-react';
 import { FileProcessor } from '@features/process-file';
+import { useTheme, type ThemeMode } from '@shared/theme';
 
-type ThemeMode = 'system' | 'light' | 'dark';
-
-const themeOptions: { id: ThemeMode; label: string; Icon: typeof Sun }[] = [
-  { id: 'system', label: 'Seguir sistema', Icon: Monitor },
-  { id: 'light', label: 'Tema claro', Icon: Sun },
-  { id: 'dark', label: 'Tema oscuro', Icon: Moon },
+const themeOptions: { id: ThemeMode; label: string; text: string; Icon: typeof Sun }[] = [
+  { id: 'system', label: 'Seguir sistema', text: 'Sistema', Icon: Monitor },
+  { id: 'light', label: 'Tema claro', text: 'Claro', Icon: Sun },
+  { id: 'dark', label: 'Tema oscuro', text: 'Oscuro', Icon: Moon },
 ];
 
-function storedTheme(): ThemeMode {
-  try {
-    const value = window.localStorage.getItem('manejador-theme');
-    return value === 'light' || value === 'dark' ? value : 'system';
-  } catch {
-    return 'system';
-  }
-}
-
 export function HomePage() {
-  const [theme, setTheme] = useState<ThemeMode>(storedTheme);
+  const [theme, setTheme] = useTheme();
   const baseHref = import.meta.env.BASE_URL;
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'system') root.removeAttribute('data-theme');
-    else root.dataset.theme = theme;
-
-    try {
-      if (theme === 'system') window.localStorage.removeItem('manejador-theme');
-      else window.localStorage.setItem('manejador-theme', theme);
-    } catch {
-      // El tema sigue funcionando en memoria si el navegador bloquea storage.
-    }
-  }, [theme]);
 
   return (
     <main className="page-shell">
@@ -48,7 +24,7 @@ export function HomePage() {
           </span>
         </a>
         <div className="theme-picker" role="group" aria-label="Apariencia">
-          {themeOptions.map(({ id, label, Icon }) => (
+          {themeOptions.map(({ id, label, text, Icon }) => (
             <button
               className="theme-button"
               type="button"
@@ -59,9 +35,7 @@ export function HomePage() {
               onClick={() => setTheme(id)}
             >
               <Icon size={16} aria-hidden="true" />
-              <span className="theme-button-label">
-                {id === 'system' ? 'Sistema' : id === 'light' ? 'Claro' : 'Oscuro'}
-              </span>
+              <span className="theme-button-label">{text}</span>
             </button>
           ))}
         </div>

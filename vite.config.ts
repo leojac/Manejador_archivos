@@ -7,9 +7,15 @@ export default defineConfig(({ mode }) => {
   const requestedBase = env.VITE_BASE_HREF ?? '/';
   const baseSegments = requestedBase.split('/').filter(Boolean);
   const base = baseSegments.length > 0 ? `/${baseSegments.join('/')}/` : '/';
+  // Puerto asignado al proyecto; se cambia en .env con DEV_PORT.
+  const port = Number(env.DEV_PORT) || 5174;
+
   return {
     base,
+    server: { port, strictPort: true },
+    preview: { port, strictPort: true },
     plugins: [react()],
+    build: { chunkSizeWarningLimit: 500 },
     resolve: {
       alias: {
         '@app': fileURLToPath(new URL('./src/app', import.meta.url)),

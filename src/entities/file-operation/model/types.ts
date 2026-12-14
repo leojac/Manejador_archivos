@@ -15,9 +15,3 @@ export interface OperationOption {
   result: string;
   needsExtension?: boolean;
 }
-
-export type SubmissionState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; filename: string }
-  | { status: 'error'; message: string };

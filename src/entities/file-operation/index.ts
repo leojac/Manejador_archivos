@@ -1,1 +1,1 @@
-export type { OperationId, OperationOption, SubmissionState } from './model/types';
+export type { OperationId, OperationOption } from './model/types';

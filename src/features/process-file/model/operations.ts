@@ -12,7 +12,7 @@ export const operations: OperationOption[] = [
   {
     id: 'convert-image',
     label: 'Convertir imagen',
-    description: 'Convierte una imagen a ICO, PNG o JPG.',
+    description: 'Convierte una imagen a ICO, PNG, JPG o WebP.',
     endpoint: 'convert-image',
     accept: 'image/*',
     result: 'imagen',

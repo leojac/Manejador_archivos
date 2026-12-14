@@ -1,22 +1,14 @@
 import { apiBaseUrl } from '@shared/config/env';
+import { requestBlob } from './http';
 
-export async function submitFile(endpoint: string, form: FormData): Promise<Blob> {
-  const response = await fetch(`${apiBaseUrl}/api/v1/files/${endpoint}`, {
+// El servidor puede tardar hasta su propio límite por operación (120 s por defecto).
+const OPERATION_TIMEOUT_MS = 130_000;
+
+export function submitFile(endpoint: string, form: FormData, signal?: AbortSignal): Promise<Blob> {
+  return requestBlob(`${apiBaseUrl}/api/v1/files/${endpoint}`, {
     method: 'POST',
     body: form,
+    signal,
+    timeoutMs: OPERATION_TIMEOUT_MS,
   });
-  if (!response.ok) {
-    let message = `El servidor respondió ${response.status}.`;
-    try {
-      const body: unknown = await response.json();
-      if (typeof body === 'object' && body !== null && 'detail' in body) {
-        const detail = body.detail;
-        if (typeof detail === 'string') message = detail;
-      }
-    } catch {
-      // Mantiene el mensaje HTTP si el servidor no respondió JSON.
-    }
-    throw new Error(message);
-  }
-  return response.blob();
 }

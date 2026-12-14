@@ -6,6 +6,7 @@ interface ProcessFileInput {
   file: File;
   name: string;
   extension: string;
+  signal?: AbortSignal;
 }
 
 export async function processFile({
@@ -13,10 +14,11 @@ export async function processFile({
   file,
   name,
   extension,
+  signal,
 }: ProcessFileInput): Promise<Blob> {
   const form = new FormData();
   form.append('file', file);
   form.append('name', name);
   if (operation.needsExtension) form.append('extension', extension);
-  return submitFile(operation.endpoint, form);
+  return submitFile(operation.endpoint, form, signal);
 }

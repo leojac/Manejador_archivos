@@ -1,0 +1,165 @@
+/* Usa los tokens del tema; el segundo valor es el respaldo si no existen. */
+.toaster {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: grid;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  color: var(--color-texto, #1a1d21);
+  background: var(--color-superficie, #fff);
+  border: 1px solid var(--color-borde, #dfe2e6);
+  border-left: 3px solid var(--toast-acento);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  pointer-events: auto;
+  animation: toast-entra 200ms ease-out;
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in;
+}
+
+.toast[data-leaving] {
+  opacity: 0;
+  transform: translateX(16px);
+}
+
+.toast--success {
+  --toast-acento: var(--color-exito, #1e7f4f);
+}
+
+.toast--info {
+  --toast-acento: var(--color-acento, #2563c9);
+}
+
+.toast--warning {
+  --toast-acento: var(--color-advertencia, #a86200);
+}
+
+.toast--error {
+  --toast-acento: var(--color-error, #c4321f);
+}
+
+.toast__icon {
+  flex: none;
+  color: var(--toast-acento);
+}
+
+.toast__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.toast__title,
+.toast__message {
+  margin: 0;
+}
+
+.toast__title {
+  font-weight: 600;
+}
+
+.toast__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.toast__button:hover {
+  background: rgb(127 127 127 / 16%);
+}
+
+.toast__button:focus-visible {
+  outline: 2px solid var(--color-foco, #2563c9);
+}
+
+@keyframes toast-entra {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .toast {
+    color: var(--color-texto, #eceef1);
+    background: var(--color-superficie, #202329);
+    border-color: var(--color-borde, #373b43);
+    border-left-color: var(--toast-acento);
+  }
+
+  :root:not([data-theme='light']) .toast--success {
+    --toast-acento: var(--color-exito, #4cc38a);
+  }
+
+  :root:not([data-theme='light']) .toast--info {
+    --toast-acento: var(--color-acento, #6ea8ff);
+  }
+
+  :root:not([data-theme='light']) .toast--warning {
+    --toast-acento: var(--color-advertencia, #f0a93b);
+  }
+
+  :root:not([data-theme='light']) .toast--error {
+    --toast-acento: var(--color-error, #ff7a68);
+  }
+}
+
+:root[data-theme='dark'] .toast {
+  color: var(--color-texto, #eceef1);
+  background: var(--color-superficie, #202329);
+  border-color: var(--color-borde, #373b43);
+  border-left-color: var(--toast-acento);
+}
+
+:root[data-theme='dark'] .toast--success {
+  --toast-acento: var(--color-exito, #4cc38a);
+}
+
+:root[data-theme='dark'] .toast--info {
+  --toast-acento: var(--color-acento, #6ea8ff);
+}
+
+:root[data-theme='dark'] .toast--warning {
+  --toast-acento: var(--color-advertencia, #f0a93b);
+}
+
+:root[data-theme='dark'] .toast--error {
+  --toast-acento: var(--color-error, #ff7a68);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+    transition: opacity 180ms;
+  }
+
+  .toast[data-leaving] {
+    transform: none;
+  }
+}
+
+/* El icono cambia al copiar; sin esto React puede perder el pointerleave. */
+.toast__button svg {
+  pointer-events: none;
+}
