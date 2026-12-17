@@ -1,7 +1,7 @@
 FROM node:22.23.5-alpine AS deps
 WORKDIR /app
 ENV HUSKY=0
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 FROM deps AS builder
@@ -11,7 +11,7 @@ COPY . .
 # verify compila y mide el presupuesto: no se vuelve a compilar en otra capa.
 RUN npm run verify
 
-FROM nginx:alpine AS production
+FROM nginx:1.30.9-alpine AS production
 ARG VITE_BASE_HREF=/
 ENV VITE_BASE_HREF=${VITE_BASE_HREF}
 COPY nginx.conf /etc/nginx/conf.d/default.conf

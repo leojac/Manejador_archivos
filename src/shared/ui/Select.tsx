@@ -36,7 +36,7 @@ export function Select({
 }: SelectProps) {
   const selected = options.find((option) => option.value === value);
   const selectedIndex = options.findIndex((option) => option.value === value);
-  const panel = useSelectPanel({
+  const { rootRef, triggerRef, searchRef, listRef, ...panel } = useSelectPanel({
     options,
     searchable,
     onPick: (index) => choose(panel.visible[index]),
@@ -51,14 +51,14 @@ export function Select({
   }
 
   return (
-    <div className={`select${label ? ' select-labeled' : ''}`} ref={panel.refs.root}>
+    <div className={`select${label ? ' select-labeled' : ''}`} ref={rootRef}>
       {label && (
         <label className="select-label" htmlFor={id}>
           {label}
         </label>
       )}
       <button
-        ref={panel.refs.trigger}
+        ref={triggerRef}
         id={id}
         type="button"
         className="select-trigger"
@@ -82,7 +82,7 @@ export function Select({
             <div className="select-search">
               <Search size={16} aria-hidden="true" />
               <input
-                ref={panel.refs.search}
+                ref={searchRef}
                 type="search"
                 role="searchbox"
                 aria-label={label ? `Buscar ${label.toLowerCase()}` : 'Buscar en la lista'}
@@ -97,7 +97,7 @@ export function Select({
             </div>
           )}
           <ul
-            ref={panel.refs.list}
+            ref={listRef}
             id={panel.listboxId}
             className="select-list"
             role="listbox"

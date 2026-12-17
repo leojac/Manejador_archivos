@@ -59,7 +59,12 @@ export function MultiSelect({
   summary,
 }: MultiSelectProps) {
   const leadingRows = selectAll ? 1 : 0;
-  const panel = useSelectPanel({ options, leadingRows, searchable, onPick: pick });
+  const { rootRef, triggerRef, searchRef, listRef, ...panel } = useSelectPanel({
+    options,
+    leadingRows,
+    searchable,
+    onPick: pick,
+  });
   const { visible } = panel;
   const selected = new Set(values);
   const allState = checkState(visible, values);
@@ -90,14 +95,14 @@ export function MultiSelect({
   }
 
   return (
-    <div className={`select${label ? ' select-labeled' : ''}`} ref={panel.refs.root}>
+    <div className={`select${label ? ' select-labeled' : ''}`} ref={rootRef}>
       {label && (
         <label className="select-label" htmlFor={id}>
           {label}
         </label>
       )}
       <button
-        ref={panel.refs.trigger}
+        ref={triggerRef}
         id={id}
         type="button"
         className="select-trigger"
@@ -119,7 +124,7 @@ export function MultiSelect({
             <div className="select-search">
               <Search size={16} aria-hidden="true" />
               <input
-                ref={panel.refs.search}
+                ref={searchRef}
                 type="search"
                 role="searchbox"
                 aria-label={label ? `Buscar ${label.toLowerCase()}` : 'Buscar en la lista'}
@@ -134,7 +139,7 @@ export function MultiSelect({
             </div>
           )}
           <ul
-            ref={panel.refs.list}
+            ref={listRef}
             id={panel.listboxId}
             className="select-list"
             role="listbox"

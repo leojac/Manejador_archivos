@@ -20,10 +20,10 @@ export function useSelectPanel({ options, leadingRows = 0, searchable, onPick }:
   const [open, setOpen] = useState(false);
   const [query, setQueryState] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const search = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLUListElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const rowId = (index: number): string => `${listboxId}-${index}`;
   const visible = useMemo(() => filterOptions(options, query), [options, query]);
   const last = visible.length === 0 ? -1 : visible.length + leadingRows - 1;
@@ -36,7 +36,7 @@ export function useSelectPanel({ options, leadingRows = 0, searchable, onPick }:
 
   function close(returnFocus: boolean): void {
     setOpen(false);
-    if (returnFocus) trigger.current?.focus();
+    if (returnFocus) triggerRef.current?.focus();
   }
 
   function setQuery(value: string): void {
@@ -46,14 +46,14 @@ export function useSelectPanel({ options, leadingRows = 0, searchable, onPick }:
 
   // Al abrir, el foco va al buscador (o a la lista si no hay buscador).
   useEffect(() => {
-    if (open) (searchable ? search.current : list.current)?.focus();
+    if (open) (searchable ? searchRef.current : listRef.current)?.focus();
   }, [open, searchable]);
 
   // Cierra al hacer clic fuera; el listener se retira al cerrar o desmontar.
   useEffect(() => {
     if (!open) return;
     function handlePointerDown(event: PointerEvent): void {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
     document.addEventListener('pointerdown', handlePointerDown);
     return () => document.removeEventListener('pointerdown', handlePointerDown);
@@ -124,7 +124,10 @@ export function useSelectPanel({ options, leadingRows = 0, searchable, onPick }:
     setActiveIndex,
     openPanel,
     close,
-    refs: { root, trigger, search, list },
+    rootRef,
+    triggerRef,
+    searchRef,
+    listRef,
     handleTriggerKeyDown,
     handleListKeyDown,
   };

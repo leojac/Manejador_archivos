@@ -10,11 +10,18 @@ on:
 
 permissions:
   contents: read
-  packages: write
+
+# Un push nuevo cancela la corrida anterior del mismo PR; main y develop no se cancelan.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      docker: ${{ steps.docker.outputs.existe }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,9 +32,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - run: npm ci
-        env:
-          HUSKY: '0'
+      # Hace npm ci desde cero y falla con avisos, vulnerabilidades o puertos expuestos.
+      - run: node scripts/check-install.mjs
 
       - name: Validar Conventional Commits (solo PR)
         if: github.event_name == 'pull_request'
@@ -36,20 +42,45 @@ jobs:
       # Es exactamente el mismo comando que se corre en local.
       - run: npm run verify
 
-      - name: Revisar dependencias
-        run: npm audit --audit-level=high
+      - name: Detectar Dockerfile
+        id: docker
+        run: if [ -f Dockerfile ]; then echo "existe=true" >> "$GITHUB_OUTPUT"; fi
+
+      # Reporte HTML descargable, también cuando verify falla. Gitea no admite esta versión.
+      - name: Guardar reporte de cobertura
+        if: always() && github.server_url == 'https://github.com'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
 
   image:
     needs: verify
+    if: needs.verify.outputs.docker == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
       - name: Normalizar nombre de imagen
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
+      - uses: docker/setup-buildx-action@v4
+
+      # Caché de capas solo en GitHub.
       - name: Construir imagen (sin publicar)
-        run: docker build -t "$IMAGE:${{ github.sha }}" .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: ${{ github.server_url == 'https://github.com' && 'type=gha' || '' }}
+          cache-to: ${{ github.server_url == 'https://github.com' && 'type=gha,mode=max' || '' }}
 
       # Puerto libre del runner: no depende de APP_PORT. -L sigue la redirección de /health a
       # /health/ que hace Nginx en sitios estáticos.
