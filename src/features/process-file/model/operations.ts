@@ -1,45 +1,92 @@
-import type { OperationOption } from '@entities/file-operation';
+import type { FormatOption, OperationOption } from '@entities/file-operation';
+
+const ZIP = '.zip,application/zip';
+
+const convertFormats: FormatOption[] = [
+  { value: '.png', label: 'PNG' },
+  { value: '.jpg', label: 'JPG' },
+  { value: '.webp', label: 'WEBP' },
+  { value: '.ico', label: 'ICO' },
+];
+
+const standardFormats: FormatOption[] = [
+  { value: '.jpg', label: 'JPG' },
+  { value: '.png', label: 'PNG' },
+  { value: '.webp', label: 'WEBP' },
+];
+
+/** Lado mayor máximo, en píxeles. Vacío: se conserva el tamaño. */
+export const maxSideOptions: FormatOption[] = [
+  { value: '', label: 'Sin cambiar' },
+  { value: '3840', label: '3840 px (4K)' },
+  { value: '2560', label: '2560 px' },
+  { value: '1920', label: '1920 px (Full HD)' },
+  { value: '1280', label: '1280 px' },
+];
 
 export const operations: OperationOption[] = [
   {
     id: 'compress-image',
-    label: 'Comprimir imagen',
-    description: 'Reduce el peso de una imagen y la entrega en JPG.',
+    label: 'Optimizar imagen',
+    description:
+      'Reduce el peso sin cambiar el formato (JPG, PNG o WebP). BMP y TIFF se entregan en JPG.',
     endpoint: 'compress-image',
+    input: 'file',
     accept: 'image/*',
-    result: 'JPG',
+    result: 'original',
+    canResize: true,
+    reportsSavings: true,
   },
   {
     id: 'convert-image',
     label: 'Convertir imagen',
     description: 'Convierte una imagen a ICO, PNG, JPG o WebP.',
     endpoint: 'convert-image',
+    input: 'file',
     accept: 'image/*',
     result: 'imagen',
-    needsExtension: true,
+    formats: convertFormats,
+    resultFromFormat: true,
+  },
+  {
+    id: 'compress-folder',
+    label: 'Optimizar carpeta de imágenes',
+    description:
+      'Optimiza cada imagen conservando su formato y sus subcarpetas, y devuelve un ZIP.',
+    endpoint: 'compress-folder',
+    input: 'folder',
+    accept: ZIP,
+    result: 'ZIP',
+    canResize: true,
+    reportsSavings: true,
+  },
+  {
+    id: 'standardize-folder',
+    label: 'Estandarizar formatos de carpeta',
+    description:
+      'Deja todas las imágenes en un mismo formato; las que ya lo tienen no se tocan. Devuelve un ZIP.',
+    endpoint: 'standardize-folder',
+    input: 'folder',
+    accept: ZIP,
+    result: 'ZIP',
+    formats: standardFormats,
   },
   {
     id: 'images-to-pdf',
     label: 'Imágenes a PDF',
-    description: 'Une las imágenes de un ZIP en un solo PDF.',
+    description: 'Une las imágenes de una carpeta (o un ZIP) en un solo PDF.',
     endpoint: 'images-to-pdf',
-    accept: '.zip,application/zip',
+    input: 'folder',
+    accept: ZIP,
     result: 'PDF',
-  },
-  {
-    id: 'compress-folder',
-    label: 'Comprimir carpeta de imágenes',
-    description: 'Optimiza las imágenes de un ZIP y devuelve otro ZIP.',
-    endpoint: 'compress-folder',
-    accept: '.zip,application/zip',
-    result: 'ZIP',
   },
   {
     id: 'folder-to-pdf',
     label: 'Carpeta de imágenes a PDF',
-    description: 'Optimiza las imágenes del ZIP y las une en un PDF.',
+    description: 'Optimiza las imágenes de la carpeta (o el ZIP) y las une en un PDF.',
     endpoint: 'folder-to-pdf',
-    accept: '.zip,application/zip',
+    input: 'folder',
+    accept: ZIP,
     result: 'PDF',
   },
   {
@@ -47,6 +94,7 @@ export const operations: OperationOption[] = [
     label: 'Word a PDF',
     description: 'Convierte un documento DOCX en PDF.',
     endpoint: 'word-to-pdf',
+    input: 'file',
     accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     result: 'PDF',
   },

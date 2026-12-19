@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseName, formatMb, outputName, validateFile, MAX_NAME_LENGTH } from './files';
+import { baseName, formatMb, outputName, MAX_NAME_LENGTH } from './files';
 
 describe('outputName', () => {
   it.each([
@@ -9,21 +9,6 @@ describe('outputName', () => {
     ['informe.docx', 'PDF', 'informe.pdf'],
   ])('%o + %s → %s', (name, result, expected) => {
     expect(outputName(name, result)).toBe(expected);
-  });
-});
-
-describe('validateFile', () => {
-  it('pide un archivo si no hay', () => {
-    expect(validateFile(null, 100)).toBe('Selecciona un archivo para continuar.');
-  });
-
-  it('rechaza un archivo más grande que el límite configurado', () => {
-    const big = new File([new Uint8Array(2 * 1024 * 1024)], 'grande.zip');
-    expect(validateFile(big, 1)).toContain('el máximo es 1 MB');
-  });
-
-  it('acepta un archivo dentro del límite', () => {
-    expect(validateFile(new File(['x'], 'a.png'), 100)).toBeNull();
   });
 });
 

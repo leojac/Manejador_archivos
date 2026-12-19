@@ -1,28 +1,22 @@
 import type { FormEvent } from 'react';
-import { ArrowDownToLine, FileArchive, FileImage, FileText, LoaderCircle } from 'lucide-react';
+import { ArrowDownToLine, FileText, FolderOpen, FileImage, LoaderCircle } from 'lucide-react';
 import { MAX_NAME_LENGTH } from '../lib/files';
 import { Select } from '@shared/ui';
-import { operations } from '../model/operations';
+import { maxSideOptions, operations } from '../model/operations';
 import { useFileProcessor } from '../model/useFileProcessor';
 import { DropZone } from './DropZone';
 
 const operationOptions = operations.map(({ id, label }) => ({ value: id, label }));
-// Cuatro opciones fijas, no es un filtro: el estándar permite omitir el buscador.
-const formatOptions = [
-  { value: '.png', label: 'PNG' },
-  { value: '.jpg', label: 'JPG' },
-  { value: '.webp', label: 'WEBP' },
-  { value: '.ico', label: 'ICO' },
-];
 
 export function FileProcessor() {
   const processor = useFileProcessor();
   const { operation, busy } = processor;
-  const FileIcon = operation.accept.includes('zip')
-    ? FileArchive
-    : operation.id === 'word-to-pdf'
-      ? FileText
-      : FileImage;
+  const FileIcon =
+    operation.input === 'folder'
+      ? FolderOpen
+      : operation.id === 'word-to-pdf'
+        ? FileText
+        : FileImage;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -55,15 +49,17 @@ export function FileProcessor() {
       <p className="field-hint">{operation.description}</p>
 
       <DropZone
+        input={operation.input}
         accept={operation.accept}
-        file={processor.file}
+        selection={processor.selection}
         error={processor.fileError}
         disabled={busy}
         maxUploadMb={processor.maxUploadMb}
-        onFile={processor.chooseFile}
+        onSelect={processor.chooseSelection}
       />
 
-      {operation.needsExtension && (
+      {/* Listas cortas y fijas, no son filtros: el estándar permite omitir el buscador. */}
+      {operation.formats && (
         <div className="format-field">
           <label className="field-label" htmlFor="extension">
             Convertir a
@@ -71,11 +67,30 @@ export function FileProcessor() {
           <Select
             id="extension"
             value={processor.extension}
-            options={formatOptions}
+            options={operation.formats}
             onChange={processor.setExtension}
             disabled={busy}
             searchable={false}
           />
+        </div>
+      )}
+
+      {operation.canResize && (
+        <div className="format-field">
+          <label className="field-label" htmlFor="max-side">
+            Tamaño máximo
+          </label>
+          <Select
+            id="max-side"
+            value={processor.maxSide}
+            options={maxSideOptions}
+            onChange={processor.setMaxSide}
+            disabled={busy}
+            searchable={false}
+          />
+          <p className="field-hint">
+            Reduce las imágenes más grandes a este lado mayor; es lo que más baja el peso.
+          </p>
         </div>
       )}
 

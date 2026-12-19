@@ -643,3 +643,29 @@ select:focus-visible {
     transform: none;
   }
 }
+
+.zip-alternative {
+  display: block;
+  width: fit-content;
+  margin: var(--espacio-2) auto 0;
+  color: var(--color-acento);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zip-alternative:hover {
+  text-decoration: underline;
+}
+
+.zip-alternative:focus-within {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.zip-alternative input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

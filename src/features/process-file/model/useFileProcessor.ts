@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import type { OperationId } from '@entities/file-operation';
+import type { OperationId, OperationOption } from '@entities/file-operation';
 import { maxUploadMb } from '@shared/config/env';
 import { notify, notifyRequestError } from '@shared/errors';
 import { processFile } from '../api/processFile';
-import { baseName, outputName, saveBlob, validateFile } from '../lib/files';
+import { baseName, formatMb, outputName, saveBlob } from '../lib/files';
+import {
+  optimizedExtension,
+  selectionName,
+  selectionSize,
+  validateSelection,
+  type Selection,
+} from '../lib/selection';
 import { operations } from './operations';
 
 export type ProcessStatus = { status: 'idle' } | { status: 'loading' };
@@ -12,32 +19,50 @@ const FAILURE_TITLE = 'No se pudo procesar el archivo';
 const FAILURE_FALLBACK =
   'No se pudo procesar el archivo. Revisa que sea el correcto e inténtalo de nuevo.';
 
+function resultExtension(
+  operation: OperationOption,
+  selection: Selection | null,
+  extension: string,
+): string {
+  if (operation.resultFromFormat) return extension.slice(1);
+  if (operation.result === 'original') {
+    return selection?.kind === 'file' ? optimizedExtension(selection.file.name) : 'jpg';
+  }
+  return operation.result;
+}
+
+function savings(before: number, after: number): string {
+  const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
+  const change = saved > 0 ? `${saved}% menos` : 'sin reducción';
+  return `${formatMb(before)} → ${formatMb(after)} (${change})`;
+}
+
 export function useFileProcessor() {
   const [operationId, setOperationId] = useState<OperationId>('compress-image');
-  const [file, setFile] = useState<File | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [renameEnabled, setRenameEnabled] = useState(false);
   const [customName, setCustomName] = useState('');
   const [extension, setExtension] = useState('.png');
+  const [maxSide, setMaxSide] = useState('');
   const [process, setProcess] = useState<ProcessStatus>({ status: 'idle' });
   const controller = useRef<AbortController | null>(null);
 
   const operation = operations.find((item) => item.id === operationId) ?? operations[0];
   const busy = process.status === 'loading';
 
-  // Por defecto el resultado conserva el nombre del archivo elegido; solo cambia si la persona lo pide.
-  const originalName = file ? baseName(file.name) : 'resultado';
+  // Por defecto el resultado conserva el nombre de lo elegido; solo cambia si la persona lo pide.
+  const originalName = selection ? baseName(selectionName(selection)) : 'resultado';
   const name = renameEnabled ? customName.trim() || originalName : originalName;
-  const resultExtension = operation.needsExtension ? extension.slice(1) : operation.result;
-  const downloadName = outputName(name, resultExtension);
+  const downloadName = outputName(name, resultExtension(operation, selection, extension));
 
   // Si la persona sale de la pantalla, la petición en curso se cancela.
   useEffect(() => () => controller.current?.abort(), []);
 
-  function chooseFile(next: File | undefined): void {
+  function chooseSelection(next: Selection | undefined): void {
     if (!next) return;
-    setFile(next);
-    setFileError(validateFile(next, maxUploadMb));
+    setSelection(next);
+    setFileError(validateSelection(next, maxUploadMb));
   }
 
   function toggleRename(enabled: boolean): void {
@@ -49,13 +74,19 @@ export function useFileProcessor() {
     const next = operations.find((item) => item.id === value);
     if (!next) return;
     setOperationId(next.id);
-    setFile(null);
-    setFileError(null);
+    if (next.input !== operation.input || next.accept !== operation.accept) {
+      setSelection(null);
+      setFileError(null);
+    }
+    // Cada operación tiene sus formatos: si el elegido no está, se toma el primero.
+    if (next.formats && !next.formats.some((format) => format.value === extension)) {
+      setExtension(next.formats[0].value);
+    }
   }
 
   async function submit(): Promise<void> {
-    const problem = validateFile(file, maxUploadMb);
-    if (problem || !file) {
+    const problem = validateSelection(selection, maxUploadMb);
+    if (problem || !selection) {
       setFileError(problem);
       return;
     }
@@ -64,13 +95,17 @@ export function useFileProcessor() {
     try {
       const blob = await processFile({
         operation,
-        file,
+        selection,
         name,
         extension,
+        maxSide,
         signal: controller.current.signal,
       });
       saveBlob(blob, downloadName);
-      notify.success(`Descarga iniciada: ${downloadName}`, { title: 'Listo' });
+      const detail = operation.reportsSavings
+        ? `${downloadName} · ${savings(selectionSize(selection), blob.size)}`
+        : downloadName;
+      notify.success(`Descarga iniciada: ${detail}`, { title: 'Listo' });
     } catch (error) {
       notifyRequestError(FAILURE_TITLE, error, FAILURE_FALLBACK);
     } finally {
@@ -80,18 +115,20 @@ export function useFileProcessor() {
 
   return {
     operation,
-    file,
+    selection,
     fileError,
     renameEnabled,
     customName,
     downloadName,
     extension,
+    maxSide,
     busy,
     maxUploadMb,
     setCustomName,
     toggleRename,
     setExtension,
-    chooseFile,
+    setMaxSide,
+    chooseSelection,
     chooseOperation,
     submit,
   };

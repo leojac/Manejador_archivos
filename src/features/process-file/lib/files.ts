@@ -8,15 +8,6 @@ export function outputName(name: string, result: string): string {
   return `${safeName}.${result.toLowerCase()}`;
 }
 
-/** Devuelve el mensaje a mostrar junto al campo, o `null` si el archivo es válido. */
-export function validateFile(file: File | null, maxUploadMb: number): string | null {
-  if (!file) return 'Selecciona un archivo para continuar.';
-  if (file.size > maxUploadMb * 1024 * 1024) {
-    return `El archivo pesa ${formatMb(file.size)} y el máximo es ${maxUploadMb} MB.`;
-  }
-  return null;
-}
-
 export function formatMb(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
